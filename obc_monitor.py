@@ -116,8 +116,8 @@ ID_DIDS: list[tuple[int, str]] = [
 ]
 
 LIVE_DIDS: list[tuple[int, str]] = [
-    (0x0286, "KL30 Voltage"),
-    (0x15D8, "OBC Temp"),
+    (0x0286, "0286 (enc)"),
+    (0x15D8, "15D8 (enc)"),
     (0x15D1, "Status 15D1"),
     (0x15D2, "Status 15D2"),
     (0x15D4, "Sensor 15D4"),
@@ -205,35 +205,41 @@ def parse_dtc_response(payload: bytes) -> list[tuple[str, int, bytes]]:
     return out
 
 
-def format_kl30_voltage(raw: bytes) -> tuple[str, str]:
-    """Decode DID 0x0286 (0.1 V/bit) and return (value_str, flag_str)."""
+def format_did_0286(raw: bytes) -> tuple[str, str]:
+    """DID 0x0286: firmware (FUN_000747b0) returns (255 - internal), where
+    internal = *( *0x038130 + 0x79 ).  This is NOT a linear KL30 0.1 V/bit
+    voltage (the earlier assumption); the complement + indexed source rule that
+    out, and no ODX/A2L is available to name the real units.  Show raw only."""
     if not raw:
         return "-", ""
-    volts = raw[0] * 0.1
-    if volts < 6.0:
-        flag = "UV-SILENT (<6.0V)"
-    elif volts < 8.0:
-        flag = "LMSF-LOW (<8.0V)"
-    elif volts > 16.0:
-        flag = "LMSF-HIGH (>16.0V)"
-    else:
-        flag = "OK (8-16V)"
-    return f"{volts:.1f} V", flag
+    b = raw[0]
+    return f"0x{b:02X} ({b})", "fw:255-internal src[*0x38130+0x79]; units unknown"
 
 
-def format_obc_temp(raw: bytes) -> str:
-    """Decode DID 0x15D8 (raw - 40 degC)."""
+def format_did_15d8(raw: bytes) -> tuple[str, str]:
+    """DID 0x15D8: firmware (FUN_00075a74) remaps byte @0xFEBD0460 ->
+    raw in [75..100] : (raw-75)*10 ; internal==0 : 0xFE ; else 0xFF.
+    This is NOT 'raw - 40 degC' (the earlier assumption).  Show raw + transform."""
     if not raw:
-        return "-"
-    return f"{raw[0] - 40} C (0x{raw[0]:02X})"
+        return "-", ""
+    b = raw[0]
+    if b == 0xFE:
+        note = "sentinel: internal==0"
+    elif b == 0xFF:
+        note = "sentinel: out-of-range"
+    elif b <= 250 and b % 10 == 0:
+        note = f"(raw-75)*10 -> internal={b // 10 + 75}"
+    else:
+        note = "fw-encoded @0xFEBD0460"
+    return f"0x{b:02X} ({b})", note
 
 
 def decode_did_value(did: int, raw: bytes) -> tuple[str, str]:
     """Return (formatted_value, status_note) for a UDS DID payload."""
     if did == 0x0286:
-        return format_kl30_voltage(raw)
+        return format_did_0286(raw)
     if did == 0x15D8:
-        return format_obc_temp(raw), ""
+        return format_did_15d8(raw)
     if did in (0xF187, 0xF189, 0xF191, 0xF197, 0xF19E):
         text = raw.decode("ascii", errors="replace").strip("\x00 ")
         return (text if text else raw.hex(" ")), ""
