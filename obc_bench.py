@@ -35,6 +35,7 @@ from obc_monitor import (
     E2E_DATA_IDS, EXPECTED_DLC, CANMON_TIMEOUT_MS, STATE_566_B3, WAKE_FRAME,
     LIVE_DIDS, ID_DIDS,
     parse_dtc_response, decode_dtc_flags, decode_did_value,
+    dtc_label,
 )
 
 UDS_TX_ID = 0x744
@@ -410,16 +411,13 @@ def draw(stdscr, wk: Worker, v_cap, i_cap, dem_cap):
         line(row)
     line("")
 
-    # DTCs
+    # DTCs  (one per line with decoded label)
     line(" DTCs  total=%d  active(TF):" % s["dtot"], CYN)
     act = [c for c, st in s["dtcs"].items() if st & 0x01]
-    buf = "   "
     for c in act:
-        buf += c + " "
-        if len(buf) > w - 12:
-            line(buf, YEL); buf = "   "
-    if buf.strip():
-        line(buf, YEL)
+        lbl = dtc_label(c)
+        txt = ("   %s  %s" % (c, lbl)) if lbl else ("   %s" % c)
+        line(txt[: w - 1], YEL)
     if not act:
         line("   (none active)")
 

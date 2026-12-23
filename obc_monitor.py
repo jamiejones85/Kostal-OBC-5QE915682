@@ -25,6 +25,18 @@ from typing import Any, Callable, Optional
 
 from slcan import Slcan
 
+# Optional VAG DTC label table (dtc/ subfolder). Falls back to no-op if absent.
+try:
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "dtc"))
+    import dtc_labels as _dtc_labels
+
+    def dtc_label(code: str) -> str:
+        """Human-readable label for a DTC (obc form 'C11B8-49' or packed). '' if unknown."""
+        return _dtc_labels.label(code)
+except Exception:
+    def dtc_label(code: str) -> str:
+        return ""
+
 # ---------------------------------------------------------------------------
 # Protocol constants (verified against RENESAS_CHARGE_PROTOCOL.md & capture.json)
 # ---------------------------------------------------------------------------
@@ -613,7 +625,8 @@ class ObcMonitor:
         for code, status in new_map.items():
             prev = self.dtcs.get(code)
             if prev is None:
-                ev = f"[{self._ts_str()}] NEW DTC {code} (0x{status:02X}: {decode_dtc_flags(status)})"
+                _lbl = dtc_label(code)
+                ev = f"[{self._ts_str()}] NEW DTC {code} (0x{status:02X}: {decode_dtc_flags(status)})" + (f" {_lbl}" if _lbl else "")
                 self.dtc_events.appendleft(ev)
                 self.logger.write("dtc_new", code=code, status=f"0x{status:02X}", flags=decode_dtc_flags(status))
             elif prev != status:
@@ -783,12 +796,16 @@ class ObcMonitor:
             other = [(c, s) for c, s in sorted(self.dtcs.items()) if not (s & 0x0D)]
             if not self.dtcs:
                 lines.append("  (none)")
-            if active:
-                lines.append("  ACTIVE: " + ", ".join(f"{c}(0x{s:02X}:{decode_dtc_flags(s)})" for c, s in active))
-            if stored:
-                lines.append("  STORED: " + ", ".join(f"{c}(0x{s:02X}:{decode_dtc_flags(s)})" for c, s in stored))
-            if other:
-                lines.append("  OTHER : " + ", ".join(f"{c}(0x{s:02X}:{decode_dtc_flags(s)})" for c, s in other))
+
+            def _dtc_lines(tag: str, items: list[tuple[str, int]]) -> None:
+                for c, s in items:
+                    lbl = dtc_label(c)
+                    suffix = f"  {lbl}" if lbl else ""
+                    lines.append(f"  {tag} {c} (0x{s:02X}:{decode_dtc_flags(s)}){suffix}")
+
+            _dtc_lines("ACTIVE", active)
+            _dtc_lines("STORED", stored)
+            _dtc_lines("OTHER ", other)
             if self.dtc_events:
                 lines.append("  EVENTS:")
                 for ev in list(self.dtc_events)[:5]:
