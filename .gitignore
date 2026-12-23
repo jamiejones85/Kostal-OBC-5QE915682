@@ -1,0 +1,30 @@
+# Proprietary OEM firmware, flash containers, and security keys (never commit)
+obc_firmware/
+*.bin
+*.odx
+*.pdx
+*.frf
+*.sgo
+*.hex
+*.s19
+*.srec
+*.a2l
+*.elf
+
+# Raw firmware byte/symbol extracts and superseded early notes
+CHARGE_GATE_REFSITES.txt
+CHARGE_GATE_SYMBOLS.txt
+CHARGE_START_CONDITIONS.md
+
+# Ghidra / analysis scratch
+ghidra_proj/
+*.gpr
+*.rep/
+
+# Python / OS / runtime logs
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+*.jsonl
+*.log
