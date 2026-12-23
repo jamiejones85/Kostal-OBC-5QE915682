@@ -71,9 +71,9 @@ For the outer ECU/SSM architecture, mirrored-RAM checks, XOR safety pairs (`0xFE
 |-----------|---------------------|---------------------------------|
 | **HW Part-Number Whitelist** | `FUN_000D1EE6` @ `0x043144` | Compares 11-byte ECU HW PN against: `'5QE915685A '`, `'5QE915685B '`, `'5QE915682BB'`, `'5QE915682BT'`, `'5QE915682BS'`. Match returns `0x173E`; mismatch returns `0x5AC6`, **blocking LMSF** from `0x08 → 0x04 → 0x12`. |
 | **KL30 Supply (B+)** | `0x054684` (CanCust UV) / `0x0DD0CA` (LMSF) | **CanCust silent-comm UV:** enter `≤ 6,000 mV` (`0x1771`), exit `≥ 6,500 mV` (`0x1963`). **LMSF operating window:** **`[8,000, 16,000] mV` (8.0–16.0 V)** (`0x04540A`–`0x04540C`); out-of-range `> 5,000 ms` (`0x045408`) latches fault `0xFEBE8446 = 0xA4B5`. |
-| **Control Pilot (CP)** | `0x0D43F8` (`CpVS_cntCpVltgGlitches_m`) | `1,000 mV` glitch threshold, `20`-tick (`0x14`) debounce; readings `< 450 mV` (`0x1C2`) clamped to `0`. |
-| **Proximity Pilot (PP) / Cable Current** | `0x06AD18`, `0x06ACD4`, table `0x045720` | PP raw `/ 100` quantized into 4 bands (`<12 → 0`, `13..37 → 1`, `38..62 → 2`, `≥63 → 3`). `0x06ACD4` remaps via `0x034DC0` (`[3,3,0,1,0]`). Current limit table **`DAT_00045720` = `[6, 10, 13, 16, 32] A`** (indexed in `FUN_000F7C4C`, fallback `0x3F` = 63 A/SNA if index ≥ 5). |
-| **Plug Lock H-Bridge** | `0x0D26E0`, `0x0D27BE` | Actuator drive pulse timed to `20` ticks (`0x14`). |
+| **Control Pilot (CP)** | `0x0D43F8` (`CpVS_cntCpVltgGlitches_m`), `FUN_000ED87A` | `1,000 mV` glitch threshold, `20`-tick (`0x14`) debounce; readings `< 450 mV` (`0x1C2`) clamped to `0`. Requires `1.0 kΩ` series EVSE output impedance for S2 B2↔C2 handshake (see **Section 8.2**). |
+| **Proximity Pilot (PP) / Cable Current** | `0x06AD18`, `0x06ACD4`, `FUN_0010506E`, table `0x045720` | PP raw `/ 100` quantized into 4 bands (`<12 → 0`, `13..37 → 1`, `38..62 → 2`, `≥63 → 3`). `0x06ACD4` remaps via `0x034DC0` (`[3,3,0,1,0]`). Current limit table **`DAT_00045720` = `[6, 10, 13, 16, 32] A`** (indexed in `FUN_000F7C4C`, fallback `0x3F` = 63 A/SNA if index ≥ 5). Constant resistor bands in **Section 8.1**. |
+| **Plug Lock H-Bridge & Feedback** | `0x0D26E0`, `0x0D27BE`, `FUN_0010E9C6`, `FUN_000FEC98`/`FUN_000FD70A` | Actuator drive pulse timed to `20` ticks (`0x14`). Primary 4-band & secondary 2-band feedback thresholds and bench resistor values in **Section 8.3**. |
 | **HV Interlock (`OSEM`)** | `0x07026E..0x0722B4`, `0x0354FC..0x035548` | Open-load threshold `200`, short-circuit threshold `20`; open-load & PP qualification `30` ticks (`0x1E`), DEM pre-fail `2`, actuation timeout `500` ticks. |
 | **Temperatures (`ISEM`)** | `0x084712`, `0x068484`, `0x068AE8` | Offset `+40 °C` (`+0x28`), range `-40..+215 °C`, SNA `0x7FFE`/`0x7FFF`. Sensor defect latches after `100` ticks (`debounce > 99`). |
 | **AC Input V / I** | `0x06ABFA`, `0x06AC30` | Valid when `_DAT_febd0420 < _DAT_febd03be` and `DAT_febd0490 > 1`; AC V scaled `/ 10` (invalid/SNA = `0xFFFE`). |
@@ -249,4 +249,85 @@ Extracted from the DSP interface layer (`0x06AE04`, `0x06B94E`, `0x06B96C`, `0x0
 | `336.0 V` | `9.8 A` | Power cap (`3300 W`) |
 | `400.0 V` | `8.25 A` | Power cap (`3300 W`) |
 | `450.0 V` | `7.3 A` | Power cap (`3300 W`) |
+
+---
+
+## 8. Charge-Port Signals — CP, PP & Port Lock Bench Requirements (`SW 4531`)
+
+Extracted from the HVLM default calibration struct (`0x001395FC`) and handlers `FUN_0010506E` (PP), `FUN_000ED87A` (CP / IEC 61851-1 FSM), `FUN_0010E9C6` (primary 4-band lock feedback), and `FUN_000FEC98` / `FUN_000FD70A` (secondary 2-band switch feedback).
+
+### 8.1 Proximity Pilot (PP) — Constant Resistance & Exact Bands (`FUN_0010506E`)
+
+- **Constant signal allowed:** **Yes.** PP decoding is purely level-based; the firmware does not require seeing an unplugged → plugged transition from boot.
+- **Implied internal circuit (`cal[0x08E..0x102]`):** `V_mV = cal × (0x1E800 / 0x3D09) × 1000 / 16384`. The calibration assumes a **`5.00 V` pull-up through `R_pu,int = 1.0 kΩ`** connected to a Type 2 vehicle inlet that has a permanent **`4.7 kΩ`** resistor from `PP` to `PE/GND` in parallel with the cable coding resistor (`R_c`).
+
+| Decoded PP State | Cal Offsets (lo..hi) | Voltage Window @ 5.00 V | Effective `R_eff` to GND | `R_c \|\| 4.7 kΩ` | Bare `R_c` (no `4.7 kΩ`) |
+|------------------|----------------------|-------------------------|--------------------------|-------------------|--------------------------|
+| **Open (no inlet / wire break)** | `0x0EE..0x0A2` | `4,980 – 5,200 mV` | `> 250 kΩ` | Open | Open fault |
+| **Unplugged (inlet `4.7 kΩ` only)** | `0x0F8..0x0AC` | `3,921 – 4,317 mV` | `3,634 – 6,319 Ω` | `4.7 kΩ` (`4,123 mV`, OK) | Unplugged |
+| **13 A cable (`1,500 Ω \|\| 4.7 kΩ`)** | `0x0DC..0x08E` | `2,491 – 2,818 mV` | `993 – 1,292 Ω` | `1,137 Ω` (`2,660 mV`, OK) | `3,000 mV` (**FAULT**) |
+| **20 A cable (`680 Ω \|\| 4.7 kΩ`)** | `0x0E0..0x092` | `1,731 – 1,986 mV` | `530 – 659 Ω` | `594 Ω` (`1,863 mV`, OK) | `2,024 mV` (**FAULT**) |
+| **32 A cable (`220 Ω \|\| 4.7 kΩ`)** | `0x0E4..0x096` | `798 – 933 mV` | `190 – 229 Ω` | `210 Ω` (`868 mV`, OK) | `902 mV` (OK) |
+| **63 A cable (`100 Ω \|\| 4.7 kΩ`)** | `0x0E8..0x09C` | `408 – 481 mV` | `89 – 107 Ω` | `98 Ω` (`446 mV`, OK) | `455 mV` (OK) |
+| **Short to GND** | `0x100..0x0B4` | `0 – 242 mV` | `< 51 Ω` | Short | Short fault |
+
+- **Practical bench recommendation:**
+  - Without a Type 2 inlet's built-in `4.7 kΩ` resistor, bare **`1,500 Ω`** (13 A) and **`680 Ω`** (20 A) resistors land outside the firmware's voltage windows and trigger a PP fault.
+  - Easiest single resistor from `PP` to `GND`: **`200 Ω` or `220 Ω`** (codes **32 A**, lands cleanly inside `190–229 Ω` even without `4.7 kΩ`, and never bottlenecks the 3.3 kW / 16 A single-phase OBC).
+  - For lower current limits without a `4.7 kΩ` inlet resistor, use **`1.1 kΩ`** (13 A), **`560–620 Ω`** (20 A), or **`100 Ω`** (63 A) — or wire a permanent **`4.7 kΩ`** resistor across `PP–GND` in parallel with standard IEC 61851-1 cable resistors.
+
+### 8.2 Control Pilot (CP) — Constant 1 kHz PWM Requirement (`FUN_000ED87A`)
+
+- **Constant 1 kHz PWM allowed:** **Yes.** A steady 1 kHz `±12 V` square wave (10–96% duty, e.g., `26.7%` ≈ 16 A, `53.3%` ≈ 32 A) can run continuously **provided it is fed through a `1.0 kΩ` series resistor** (standard IEC 61851-1 EVSE output impedance).
+- **Why the `1.0 kΩ` series resistor is mandatory:** `FUN_000ED87A` enters State B2 at **`+9 V`** (OBC's internal `2.74 kΩ` load) and closes internal switch **S2** (parallel `1.3 kΩ` → `882 Ω` combined) to pull the positive peak down to **`+6 V`** (State C2). Driving the CP pin from a stiff `+9 V` or stiff `+6 V` source without the `1.0 kΩ` series resistor breaks the B2 ↔ C2 handshake.
+
+### 8.3 Port Lock Feedback — Constant Behavior, Voltage Bands & Resistance
+
+The HVLM application implements **two** KL30-referenced (ratiometric) lock-feedback paths.
+
+#### Primary 4-Band Ratiometric Lock Feedback (`FUN_0010E9C6`, ADC `FUN_0008CF5C` → `0xfebe9118`)
+
+Thresholds scale ratiometrically with KL30 (shown at **12.0 V**). Debounce is `20 ms` (`cal[0x20C] × 20` / `cal[0x20E]`); staying between bands for **`> 2.13 s`** (`cal[0x212]`) latches an implausibility fault.
+
+| Band | Cal Offsets (lo..hi) | Voltage @ 12.0 V KL30 | % of KL30 (center) | `R_ext / R_pu,int` (center) | Flags / Effect on Charging |
+|------|----------------------|-----------------------|--------------------|-----------------------------|----------------------------|
+| **Band 1 — Open / Fault** | `0x116..0x0C8` | `10.94 – 12.00 V` | `91.2 – 100.0%` | `> 10.3×` | `DAT_febea566 = 1` (**blocks S2 / aborts charging**) |
+| **Band 2 — Locked** | `0x118..0x0CA` | **`8.88 – 10.23 V`** | **`74.0 – 85.3%`** (`79.7%` / `9.56 V`) | **`2.85 – 5.79×`** (**`3.91×`**) | `DAT_febea56a = 1`, `DAT_febea566 = 0` (**allows S2 / charging**) |
+| **Band 3 — Unlocked** | `0x11C..0x0CE` | **`3.09 – 4.37 V`** | **`25.7 – 36.4%`** (`31.1%` / `3.73 V`) | **`0.35 – 0.57×`** (**`0.45×`**) | `DAT_febea566 = 0` (allows S2 only if `cal[0x600] == 0`) |
+| **Band 4 — Short to GND** | `0x11A..0x0CC` | `0.00 – 0.07 V` | `0.0 – 0.6%` | `< 0.01×` | `DAT_febea566 = 1` (**blocks S2 / aborts charging**) |
+| **Between bands `> 2.13 s`** | `cal[0x212]` | — | — | — | Implausibility fault: `DAT_febea566 = 1` (**blocks S2 / aborts charging**) |
+
+- **Charging gate & constant-level behavior:**
+  - `FUN_000ED87A` (State B2 → C2 and active State C2) checks `*param_15 == 0` (`DAT_febea566 == 0`, no sensor fault). No edge/transition is required by `FUN_000ED87A`.
+  - In `SW 4531`, the stricter lock-confirm gates in `FUN_000F5BD6` are disabled by calibration (`cal[0x62E] = 1`, `cal[0x600] = 0`, `cal[0x614] = 0`), and `FUN_000E6984` writes `0` (ROM `0x045689..0x045696`) to the hardware H-bridge driver bytes (`0xFEBDE2C2..0xFEBDE2CD`).
+  - **Holding Band 2 (Locked, ~79.7% KL30 / ~9.56 V @ 12 V)** satisfies `FUN_000ED87A` **and** any variant where `cal[0x600] == 1` (such as potentially `SW 4013`). At boot (`Case 0 → Case 9 → Case 4`), `FUN_0010E9C6` attempts to unlock/home it (up to 5 retries) and sets a stuck-lock status via `FUN_0010E46E`, but keeps `DAT_febea566 = 0` and reports locked (`0xfebea53b = 1`).
+  - **Holding Band 3 (Unlocked, ~31.1% KL30 / ~3.73 V @ 12 V)** passes `FUN_000ED87A` in `SW 4531` (`cal[0x600] = 0`) while triggering 3 lock-drive retries (`cal[0x5A7] = 1`, `cal[0x588] = 3`), but would **block** charging on any variant with `cal[0x600] == 1`.
+
+- **Resistance needed for Locked & Unlocked (depends on on-PCB KL30 pull-up `R_pu,int`):**
+  - The firmware only measures ADC voltage, so the exact external resistor `R_ext` to GND depends on the OBC PCB's internal KL30 pull-up `R_pu,int`.
+  - **Quick bench measurement:** with KL30 powered and lock-sense open, measure `V_open` (~KL30). Connect a known test resistor `R_test` (e.g., `1 kΩ`) from the lock-sense pin to GND, measure `V_pin`, and compute:
+    $$R_{\text{pu,int}} = R_{\text{test}} \times \left(\frac{V_{\text{open}}}{V_{\text{pin}}} - 1\right)$$
+
+| Internal Pull-Up `R_pu,int` | **Locked** `R_ext` Range (center E24) | **Unlocked** `R_ext` Range (center E24) |
+|-----------------------------|----------------------------------------|------------------------------------------|
+| `470 Ω` | `1.34 – 2.72 kΩ` (**`1.8 kΩ`**) | `163 – 269 Ω` (**`220 Ω`**) |
+| `1.0 kΩ` | `2.85 – 5.79 kΩ` (**`3.9 kΩ`**) | `346 – 573 Ω` (**`470 Ω`**) |
+| `1.2 kΩ` | `3.42 – 6.95 kΩ` (**`4.7 kΩ`**) | `415 – 688 Ω` (**`560 Ω`**) |
+| `1.5 kΩ` | `4.28 – 8.69 kΩ` (**`5.6 kΩ`**) | `519 – 859 Ω` (**`680 Ω`**) |
+| `2.2 kΩ` | `6.27 – 12.7 kΩ` (**`8.2 kΩ`**) | `761 – 1,260 Ω` (**`1.0 kΩ`**) |
+| `3.3 kΩ` | `9.41 – 19.1 kΩ` (**`12 kΩ`**) | `1.14 – 1.89 kΩ` (**`1.5 kΩ`**) |
+| `4.7 kΩ` | `13.4 – 27.2 kΩ` (**`18 kΩ`**) | `1.63 – 2.69 kΩ` (**`2.2 kΩ`**) |
+
+- If `R_pu,int` is very high impedance (weak sense input), drive the pin with a **ratiometric KL30-to-GND resistor divider** set to **~79.7% of KL30** (`~9.56 V` @ 12 V) so it tracks KL30 automatically.
+- **`SW 4013` (`5QE915682AF`) bench caveat:** If boot-time unlock retries log a stuck-lock DTC or prevent charging on TriCore `SW 4013`, toggle the divider/resistor **Unlocked → Locked** once after plug-in or connect an OEM VW charge-port lock actuator.
+
+#### Secondary 2-Band Switch Feedback (`FUN_000FEC98` + `FUN_000FD70A`, wrapper `0x000FD2CE`, ADC `FUN_0008CFB2` → `0xfebe90fc`)
+
+| State | Voltage @ 12.0 V KL30 | Mode 3 Window | Bench Wiring |
+|-------|-----------------------|---------------|--------------|
+| **High (unlocked / open)** | `10.94 – 11.82 V` | `10.59 – 12.16 V` | Leave open (internal pull-up) |
+| **Low (locked)** | **`0.00 – 0.50 V`** | `0.00 – 2.50 V` | Tie directly to **GND (`0 Ω` / `< 50 Ω`)** |
+| **Between bands `> 2.13 s`** | `cal[0x1F2]` | — | Sets sensor fault |
+
+- Holding the 2-band input at **constant GND** requires no transition; both motor-drive flags (`DAT_febe95b5`, `DAT_febe95b7`) remain `0`.
 

@@ -23,7 +23,7 @@ See [RENESAS_CHARGE_PROTOCOL.md](RENESAS_CHARGE_PROTOCOL.md) for full details an
 
 ## Documentation Index
 
-- [RENESAS_CHARGE_PROTOCOL.md](RENESAS_CHARGE_PROTOCOL.md) — Complete start- and remain-in-charge protocol, RX/TX CAN maps, E2E Profile 2 DataIDs, CanMon timeouts, CP/PP/plug-lock checks, and DC output V/I/P limits.
+- [RENESAS_CHARGE_PROTOCOL.md](RENESAS_CHARGE_PROTOCOL.md) — Complete start- and remain-in-charge protocol, RX/TX CAN maps, E2E Profile 2 DataIDs, CanMon timeouts, DC output V/I/P limits, and CP/PP/port-lock bench signal and resistor tables.
 - [CHARGE_CROSS_CHECKS.md](CHARGE_CROSS_CHECKS.md) — Layered charge-initiation cross-checks, `SSM`/`CCW`/`LMSF`/`HVLM` hierarchy, mirrored-RAM & XOR safety structures, and companion DSP handshake.
 - [CHARGE_ENABLE_LOGIC.md](CHARGE_ENABLE_LOGIC.md) — Concise summary of the distributed charge-enable gates (HV interlock, KL30 UV hysteresis, temperature-sensor defect debouncing).
 - [EMPIRICAL_FSM.md](EMPIRICAL_FSM.md) — Empirical state machine observed on CAN across an active charge session and idle bench capture.
