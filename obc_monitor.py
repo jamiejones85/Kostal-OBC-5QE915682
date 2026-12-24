@@ -127,26 +127,31 @@ ID_DIDS: list[tuple[int, str]] = [
     (0xF19E, "ASAM/ODX"),
 ]
 
+# Names are the VW/ediag "C6 High-Voltage Battery Charger > 08 Live Data"
+# parameter names, mapped DID<->name by capturing ediag's 22<DID> read order
+# with a read-only CAN sniff and pairing it against the on-screen list order
+# (the two orders were confirmed identical on the bus). Full 79-DID catalogue:
+# did/vag_obc_live_dids.json.
 LIVE_DIDS: list[tuple[int, str]] = [
-    (0x0286, "0286 (enc)"),
-    (0x15D8, "15D8 (enc)"),
-    (0x15D1, "Status 15D1"),
-    (0x15D2, "Status 15D2"),
-    (0x15D4, "Sensor 15D4"),
-    (0x15D6, "Sensor 15D6"),
-    (0x15DF, "Status 15DF"),
-    (0x1DA0, "Status 1DA0"),
-    (0x1DA4, "Status 1DA4"),
-    (0x1DA7, "Meas 1DA7"),
-    (0x1DA9, "Meas 1DA9"),
-    (0x1DD0, "Status 1DD0"),
-    (0x1DD1, "Meas 1DD1"),
-    (0x1DD2, "Status 1DD2"),
-    (0x1DDA, "Meas 1DDA"),
-    (0x1DDB, "Meas 1DDB"),
-    (0x1DE6, "Limits 1DE6"),
-    (0x1DE8, "Meas 1DE8"),
-    (0x1DF1, "Status 1DF1"),
+    (0x0286, "Voltage Terminal 30"),
+    (0x15D8, "Temperature Battery Charger System Board"),
+    (0x15D1, "Current Voltage Protection"),
+    (0x15D2, "Warning Status Battery Charger"),
+    (0x15D4, "AC Network Frequency"),
+    (0x15D6, "Power Efficiency"),
+    (0x15DF, "Error Status Battery Charger"),
+    (0x1DA0, "Act. Charger Operating Condition"),
+    (0x1DA4, "Function Limitation Charging Due To Temp. Charge Unit"),
+    (0x1DA7, "HV Charger - Current Output Voltage"),
+    (0x1DA9, "AC Line Voltage, Actual Val"),
+    (0x1DD0, "HV Battery Charge State"),
+    (0x1DD1, "SOC Limits, Set By Customer"),
+    (0x1DD2, "Spec. Mode, Load Mgmnt."),
+    (0x1DDA, "Power Outlet A For Battery Charging"),
+    (0x1DDB, "Power Outlet B For Battery Charging"),
+    (0x1DE6, "Values From Battery Mgmt System"),
+    (0x1DE8, "Statistics Of Power Outlet A For Battery Charging"),
+    (0x1DF1, "Control Signal DC Charge"),
 ]
 
 DTC_STATUS_BITS: list[tuple[int, str]] = [
@@ -775,15 +780,13 @@ class ObcMonitor:
                     continue
                 mark = "*" if ds.changed else " "
                 if ds.err and not ds.raw:
-                    did_items.append(f"  {mark}{did:04X} {lbl:<12}: {ds.err}")
+                    did_items.append(f"  {mark}{did:04X} {lbl}: {ds.err}")
                 else:
                     val, note = decode_did_value(did, ds.raw)
                     suffix = f" [{note}]" if note else ""
-                    did_items.append(f"  {mark}{did:04X} {lbl:<12}: {val}{suffix}")
-            for i in range(0, len(did_items), 2):
-                left = did_items[i]
-                right = did_items[i + 1] if i + 1 < len(did_items) else ""
-                lines.append(f"{left:<50}{right}")
+                    did_items.append(f"  {mark}{did:04X} {lbl}: {val}{suffix}")
+            # Single column: the ediag parameter names are too long to pair up.
+            lines.extend(did_items)
 
             # DTCs
             lines.append("")

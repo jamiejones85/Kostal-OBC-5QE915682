@@ -1,0 +1,484 @@
+{
+  "module": "C6 High-Voltage Battery Charger (VW/Kostal OBC 5QE915682)",
+  "source": "ediag (VOLKSWAGEN V10.50) > C6 > 08 Live Data parameter list",
+  "method": "DID<->name mapped by read-only CAN sniff of ediag's 22<DID> read order paired with the on-screen selection-list order; the two orders were confirmed byte-for-byte identical on the bus.",
+  "uds_tx_id": "0x744",
+  "uds_rx_id": "0x7AE",
+  "count": 79,
+  "params": [
+    {
+      "read_pos": 1,
+      "did": "1DA8",
+      "name": "AC Line Current, Actual Val",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 2,
+      "did": "1DA9",
+      "name": "AC Line Voltage, Actual Val",
+      "in_obc_monitor": true
+    },
+    {
+      "read_pos": 3,
+      "did": "15D3",
+      "name": "AC Maximum Input Current Value",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 4,
+      "did": "15D4",
+      "name": "AC Network Frequency",
+      "in_obc_monitor": true
+    },
+    {
+      "read_pos": 5,
+      "did": "5116",
+      "name": "Act. Voltage HV Battery",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 6,
+      "did": "0102",
+      "name": "Status Of Basic Setting",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 7,
+      "did": "1DDD",
+      "name": "Button For Battery Charging",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 8,
+      "did": "1DE4",
+      "name": "Remaining Time For Charge Procedure",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 9,
+      "did": "1DD9",
+      "name": "Cause Of Cancellation Of Charge Procedure",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 10,
+      "did": "1DE5",
+      "name": "Chademo Version",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 11,
+      "did": "5114",
+      "name": "Activation Periods Of Charging Cover Locking",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 12,
+      "did": "4237",
+      "name": "Actual HV Charge Current",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 13,
+      "did": "4238",
+      "name": "Target HV Charge Current",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 14,
+      "did": "1508",
+      "name": "Charging Connector Locking Parameter",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 15,
+      "did": "1DDF",
+      "name": "Relay For DC Quick Charge Release",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 16,
+      "did": "1DDA",
+      "name": "Power Outlet A For Battery Charging",
+      "in_obc_monitor": true
+    },
+    {
+      "read_pos": 17,
+      "did": "1DD7",
+      "name": "Control Signal For Power Outlet A For Battery Charging",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 18,
+      "did": "1DE8",
+      "name": "Statistics Of Power Outlet A For Battery Charging",
+      "in_obc_monitor": true
+    },
+    {
+      "read_pos": 19,
+      "did": "1DE0",
+      "name": "Indicator Lamps For Socket A For Battery Charging",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 20,
+      "did": "1DDB",
+      "name": "Power Outlet B For Battery Charging",
+      "in_obc_monitor": true
+    },
+    {
+      "read_pos": 21,
+      "did": "1DD8",
+      "name": "Control Signal For Power Outlet B For Battery Charging",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 22,
+      "did": "1DE9",
+      "name": "Statistics Of Power Outlet B For Battery Charging",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 23,
+      "did": "1DE1",
+      "name": "Indicator Lamps For Power Outlet B For Battery Charging",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 24,
+      "did": "1DDC",
+      "name": "High-Voltage Battery Fast Charge Socket",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 25,
+      "did": "1DF1",
+      "name": "Control Signal DC Charge",
+      "in_obc_monitor": true
+    },
+    {
+      "read_pos": 26,
+      "did": "1DEA",
+      "name": "Statistic Of DC Charger For Battery Charging",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 27,
+      "did": "1DDE",
+      "name": "Protections For Quick Charging Of HV Battery",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 28,
+      "did": "1DE2",
+      "name": "Current At DC Charg. Stat.",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 29,
+      "did": "41D2",
+      "name": "Number Of Lockings, Charge Cover A",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 30,
+      "did": "1DD6",
+      "name": "Load Mode",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 31,
+      "did": "1DD5",
+      "name": "Ready To Charge",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 32,
+      "did": "1DE3",
+      "name": "Voltage At DC Charg. Stat.",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 33,
+      "did": "15DB",
+      "name": "Dc Link Voltage",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 34,
+      "did": "1DA7",
+      "name": "HV Charger - Current Output Voltage",
+      "in_obc_monitor": true
+    },
+    {
+      "read_pos": 35,
+      "did": "1DD0",
+      "name": "HV Battery Charge State",
+      "in_obc_monitor": true
+    },
+    {
+      "read_pos": 36,
+      "did": "0103",
+      "name": "Security Access:Number Of Invalid Keys",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 37,
+      "did": "02CA",
+      "name": "Control Module Switch-Off, Counter",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 38,
+      "did": "1DD3",
+      "name": "Max. Loading Power",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 39,
+      "did": "5115",
+      "name": "Max. Battery Charging Voltage",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 40,
+      "did": "0401",
+      "name": "No. Of Unscheduled ECU Resets",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 41,
+      "did": "1DEF",
+      "name": "DC Charging PLC",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 42,
+      "did": "1DD4",
+      "name": "Remote Control For Charging Function Of High-Voltage Battery",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 43,
+      "did": "1DD2",
+      "name": "Spec. Mode, Load Mgmnt.",
+      "in_obc_monitor": true
+    },
+    {
+      "read_pos": 44,
+      "did": "02B3",
+      "name": "Data Logger Triggering",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 45,
+      "did": "02BD",
+      "name": "Standard - Ambient Data 1",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 46,
+      "did": "1DD1",
+      "name": "SOC Limits, Set By Customer",
+      "in_obc_monitor": true
+    },
+    {
+      "read_pos": 47,
+      "did": "0100",
+      "name": "Status Of Actuator Test",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 48,
+      "did": "1DF8",
+      "name": "Status Mains Voltage",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 49,
+      "did": "1DE6",
+      "name": "Values From Battery Mgmt System",
+      "in_obc_monitor": true
+    },
+    {
+      "read_pos": 50,
+      "did": "0286",
+      "name": "Voltage Terminal 30",
+      "in_obc_monitor": true
+    },
+    {
+      "read_pos": 51,
+      "did": "5113",
+      "name": "Voltage Terminal 30 Battery Data Module",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 52,
+      "did": "5117",
+      "name": "Voltage Low Voltage Side DCDC - Converter",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 53,
+      "did": "4219",
+      "name": "Status Of Voltage Freedom",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 54,
+      "did": "1DA0",
+      "name": "Act. Charger Operating Condition",
+      "in_obc_monitor": true
+    },
+    {
+      "read_pos": 55,
+      "did": "15E2",
+      "name": "Charger Coolant Temperature",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 56,
+      "did": "1DFA",
+      "name": "Load Button",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 57,
+      "did": "1500",
+      "name": "Charging Process Request",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 58,
+      "did": "1504",
+      "name": "Charging Status",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 59,
+      "did": "1DB2",
+      "name": "Chrgr Cooling Reqrmnt",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 60,
+      "did": "15D1",
+      "name": "Current Voltage Protection",
+      "in_obc_monitor": true
+    },
+    {
+      "read_pos": 61,
+      "did": "150C",
+      "name": "Ekk Air Condition Current",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 62,
+      "did": "15DF",
+      "name": "Error Status Battery Charger",
+      "in_obc_monitor": true
+    },
+    {
+      "read_pos": 63,
+      "did": "15DD",
+      "name": "Gate Driver Voltage DCDC",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 64,
+      "did": "15DC",
+      "name": "Gate Driver Voltage PFC",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 65,
+      "did": "1505",
+      "name": "High Voltage Activation Request",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 66,
+      "did": "1501",
+      "name": "Max Hv Dc Voltage Obc",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 67,
+      "did": "1DAC",
+      "name": "Spec. Charger Operating Condition",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 68,
+      "did": "150A",
+      "name": "Permission To Charge Lm",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 69,
+      "did": "15D6",
+      "name": "Power Efficiency",
+      "in_obc_monitor": true
+    },
+    {
+      "read_pos": 70,
+      "did": "15E1",
+      "name": "Power Loss Battery Charger",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 71,
+      "did": "1525",
+      "name": "Prx Voltage Charging Connector A",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 72,
+      "did": "150B",
+      "name": "Ptc Heater Current",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 73,
+      "did": "15DA",
+      "name": "Temperature DCDC Coil",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 74,
+      "did": "15EC",
+      "name": "Temperature DCDC Powerline",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 75,
+      "did": "15D9",
+      "name": "Temperature Battery Charger Pfc Coil",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 76,
+      "did": "15D8",
+      "name": "Temperature Battery Charger System Board",
+      "in_obc_monitor": true
+    },
+    {
+      "read_pos": 77,
+      "did": "1DA4",
+      "name": "Function Limitation Charging Due To Temp. Charge Unit",
+      "in_obc_monitor": true
+    },
+    {
+      "read_pos": 78,
+      "did": "1DA3",
+      "name": "Function Limitation Charging Due To Temp. Charge Socket",
+      "in_obc_monitor": false
+    },
+    {
+      "read_pos": 79,
+      "did": "15D2",
+      "name": "Warning Status Battery Charger",
+      "in_obc_monitor": true
+    }
+  ]
+}
