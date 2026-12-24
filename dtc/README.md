@@ -35,9 +35,33 @@ dtc_labels.label("C11B8-49")             # obc_monitor form
 # 'High-Voltage Battery Charger-Internal Electrical Malfunction'
 dtc_labels.label_for_raw(bytes([0x51,0xB8,0x49]))   # raw 3-byte DTC
 dtc_labels.labels("U1A4B00")             # all variants as a list
+dtc_labels.label_info("P1000-02")        # (text, quality) for styling
+# ('Fuel Injector Cyl. 9:Electrical Error In Circuit [base] [generic]', 'generic')
 ```
 
-CLI smoke test: `python3 dtc/dtc_labels.py C11B849 P1F6B00 U1A9E00`
+CLI smoke test: `python3 dtc/dtc_labels.py`
+
+### Module-aware labelling (OBC)
+
+VW reuses DTC numbers across ECUs, so one number can carry several unrelated
+meanings. `label()` resolves them for the High-Voltage Battery Charger and
+tags anything it cannot confirm, so a reused engine code is never asserted as
+an OBC fault. `label_info()` returns a `quality`:
+
+| quality | meaning | shown as |
+|---|---|---|
+| `charger` | a charger-specific meaning was selected | plain |
+| `exact` / `base` | one unambiguous meaning (base = symptom byte not separately defined) | plain, `[base]` if from base |
+| `ambiguous` | several non-engine meanings | all shown + `[multiple]` |
+| `generic` | only engine-domain text exists (reused number) | `[generic]` |
+| `unknown` | not in the library | `""` |
+
+Verified against the Kingbolen ediag app reading a real 5QE915682 OBC (module
+"C6 High-Voltage Battery Charger"): charger-specific codes resolve identically
+to ediag (e.g. `P33E1` -> "Charge Socket A - Electrical Error", the `P1Dxx`
+charge-socket family, `U1121`/`U1011`/`U1400`). The ediag scan also confirmed
+that the raw UDS `0x19 02` records the bench reads are parsed correctly -- the
+codes are real; only their generic cross-module *labels* needed this handling.
 
 ## Provenance / how it was extracted
 
